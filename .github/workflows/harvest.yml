@@ -1,0 +1,29 @@
+name: harvest
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Collecte + test
+        env:
+          LXKEY: ${{ secrets.LXKEY }}
+        run: |
+          python3 -u harvest.py
+
+      - name: Publier les resultats
+        if: always()
+        run: |
+          if [ -f results/leakix.json ]; then
+            git config user.name "bot"
+            git config user.email "bot@local"
+            git add results/leakix.json
+            git commit -m "results $(date +%s)" || echo "rien a committer"
+            git push || echo "push echoue"
+          fi
