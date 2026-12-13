@@ -1,33 +1,29 @@
-name: leakix-probe
+name: probe
 on:
+  push:
+    branches: [ main ]
   workflow_dispatch:
+
 jobs:
-  probe:
+  run:
     runs-on: ubuntu-latest
     steps:
-      - name: Identite du runner (ASN)
-        run: |
-          echo "=== IP et ASN ==="
-          curl -s https://ifconfig.me; echo
-          curl -s "https://ipinfo.io/json" | head -c 400; echo
+      - uses: actions/checkout@v4
 
-      - name: Test TCP vers LeakIX
+      - name: Identite du runner
         run: |
-          timeout 10 bash -c 'cat < /dev/null > /dev/tcp/leakix.net/443' && echo "TCP OUVERT" || echo "TCP FERME"
+          echo "IP: $(curl -s https://ifconfig.me)"
+          echo "ASN/org: $(curl -s https://ipinfo.io/json | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("org"), d.get("country"))' 2>/dev/null)"
 
-      - name: Test API LeakIX
+      - name: TCP vers LeakIX
+        run: |
+          timeout 10 bash -c 'cat < /dev/null > /dev/tcp/leakix.net/443' && echo "TCP_OUVERT" || echo "TCP_FERME"
+
+      - name: API LeakIX
         run: |
           LXKEY="PVkOtGg9OiyUQzBp1yX2364xyu2NknRyTFh_xZLwCOH04RjX"
-          CODE=$(curl -s -m 30 -o /tmp/lx.json -w "%{http_code}"             -H "api-key: $LXKEY" -H "Accept: application/json"             "https://leakix.net/search?scope=leak&q=plugin%3ADotEnvConfigPlugin&page=0")
-          echo "HTTP: $CODE"
-          echo "Taille: $(wc -c < /tmp/lx.json) octets"
-          head -c 300 /tmp/lx.json; echo
-          python3 -c "
-import json
-try:
-    d=json.load(open('/tmp/lx.json'))
-    print('EVENTS:', len(d) if isinstance(d,list) else 'pas une liste')
-    if isinstance(d,list) and d:
-        for e in d[:3]: print('  host:', e.get('host'), '| src:', e.get('event_source'))
-except Exception as ex: print('parse err', ex)
-"
+          CODE=$(curl -s -m 30 -o /tmp/lx.json -w "%{http_code}" -H "api-key: $LXKEY" -H "Accept: application/json" "https://leakix.net/search?scope=leak&q=plugin%3ADotEnvConfigPlugin&page=0")
+          echo "HTTP=$CODE"
+          echo "BYTES=$(wc -c < /tmp/lx.json)"
+          head -c 200 /tmp/lx.json
+          echo
