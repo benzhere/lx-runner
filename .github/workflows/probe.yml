@@ -1,0 +1,45 @@
+name: leakix-probe
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Identite du runner (ASN)
+        run: |
+          echo "=== IP et ASN du runner ==="
+          curl -s https://ifconfig.me; echo
+          curl -s "https://ipinfo.io/json" | head -c 400; echo
+
+      - name: Test TCP vers LeakIX
+        run: |
+          echo "=== TCP 443 vers leakix.net ==="
+          timeout 10 bash -c 'cat < /dev/null > /dev/tcp/leakix.net/443' && echo "TCP OUVERT" || echo "TCP FERME"
+
+      - name: Test API LeakIX
+        env:
+          LXKEY: ${{ secrets.LXKEY }}
+        run: |
+          echo "=== Appel API LeakIX ==="
+          CODE=$(curl -s -m 30 -o /tmp/lx.json -w "%{http_code}" \
+            -H "api-key: $LXKEY" \
+            -H "Accept: application/json" \
+            "https://leakix.net/search?scope=leak&q=plugin%3ADotEnvConfigPlugin&page=0")
+          echo "HTTP: $CODE"
+          echo "Taille: $(wc -c < /tmp/lx.json) octets"
+          head -c 400 /tmp/lx.json
+          echo
+          echo "=== Compte d'evenements ==="
+          python3 -c "
+import json
+try:
+    d=json.load(open('/tmp/lx.json'))
+    print('events:', len(d) if isinstance(d,list) else 'pas une liste')
+    if isinstance(d,list) and d:
+        print('premier host:', d[0].get('host'))
+except Exception as e:
+    print('parse err', e)
+"
