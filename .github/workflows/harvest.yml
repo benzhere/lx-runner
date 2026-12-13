@@ -1,8 +1,16 @@
-name: harvest
+name: harvest-wide
 on:
   workflow_dispatch:
+    inputs:
+      budget:
+        description: 'budget secondes'
+        required: false
+        default: '12000'
   push:
     branches: [ main ]
+
+permissions:
+  contents: write
 
 jobs:
   run:
@@ -11,19 +19,32 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Collecte + test
+      - name: Collecte LeakIX + telechargement .env + tests
         env:
           LXKEY: ${{ secrets.LXKEY }}
+          TIME_BUDGET: ${{ github.event.inputs.budget || '12000' }}
         run: |
-          python3 -u harvest.py
+          python3 -u harvest.py 2>&1 | tee run.log
 
       - name: Publier les resultats
         if: always()
         run: |
+          mkdir -p results
           if [ -f results/leakix.json ]; then
+            cp results/leakix.json results/leakix_$(date +%s).json 2>/dev/null || true
             git config user.name "bot"
             git config user.email "bot@local"
-            git add results/leakix.json
-            git commit -m "results $(date +%s)" || echo "rien a committer"
+            git add results/ || true
+            git commit -m "results $(date -u +%FT%TZ)" || echo "rien a committer"
             git push || echo "push echoue"
+          else
+            echo "pas de resultats"
           fi
+
+      - name: Log en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: runlog
+          path: run.log
+          retention-days: 3
