@@ -1,0 +1,31 @@
+name: multi
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - name: Multi-frontier harvest
+        env:
+          LXKEY: ${{ secrets.LXKEY }}
+          GHTOK: ${{ secrets.GHTOK }}
+          DELAY: "27"
+          BUDGET: "19000"
+        run: |
+          python3 -u multi.py 2>&1 | tee multi.log
+      - name: Artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: multi-result
+          path: |
+            multi.log
+            results/
+          retention-days: 7
+          if-no-files-found: warn
