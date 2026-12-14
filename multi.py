@@ -47,8 +47,7 @@ HONEY = re.compile(r"madeulook|fuckyou|internal\.invalid|changeme|your[_-]?(api|
 GEM = ["gemini-4-argon", "gemini-4-neon", "gemini-4-carbon"]
 ANT = ["claude-opus-5.5", "claude-fable-5.2", "claude-sonnet-4-5", "claude-opus-4-5",
        "claude-3-5-sonnet-20241022"]
-AZM = ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.1-sol", "gpt-6-luna", "gpt-5.6-luna",
-       "model-router", "gpt-6.2", "gpt-6", "gpt-5.1", "gpt-5", "gpt-4.1", "gpt-4o"]
+AZM = ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.1-sol", "gpt-6-luna", "gpt-5.6-luna", "gpt-6.2", "gpt-6", "gpt-5.1", "gpt-5", "gpt-4.1", "gpt-4o"]
 AZV = ["2025-04-01-preview", "2025-01-01-preview", "2024-12-01-preview", "2024-10-21"]
 OAM = ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.1-sol", "gpt-6-luna", "gpt-5.6-luna",
        "gpt-6.2", "gpt-6", "gpt-5.1", "gpt-5", "gpt-4.1", "gpt-4o", "o3"]
