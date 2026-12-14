@@ -267,7 +267,7 @@ print("=" * 70, flush=True)
 print("\nETAPE 1 : collecte LeakIX", flush=True)
 my_queries = [q for i, q in enumerate(QUERIES) if i % NSHARDS == SHARD]
 for qi, q in enumerate(my_queries):
-    if time.time() > DEADLINE * 0.98:
+    if time.time() > T0 + TIME_BUDGET * 0.98:
         break
     empty = 0
     for page in range(600):
