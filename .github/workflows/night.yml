@@ -1,0 +1,38 @@
+name: night
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  harvest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run shard ${{ matrix.shard }}
+        env:
+          LXKEY: ${{ secrets.LXKEY }}
+          SHARD: ${{ matrix.shard }}
+          NSHARDS: "6"
+          TIME_BUDGET: "19800"
+        run: |
+          python3 -u night.py 2>&1 | tee night_${{ matrix.shard }}.log
+      - name: Artefact shard ${{ matrix.shard }}
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}
+          path: |
+            night_${{ matrix.shard }}.log
+            results/
+          retention-days: 7
+          if-no-files-found: warn
